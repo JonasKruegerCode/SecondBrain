@@ -256,6 +256,26 @@ open tab retains the draft, including browser Back/Forward; see the
 Use the [PWA guide](pwa.md) for installation, privacy and precise limits. Physical
 Home Screen/standalone/touch checks remain separate from browser emulation.
 
+### Git process exhaustion
+
+If delivery stalls, check each backend from the host. A process listing from
+inside the container can fail when its PID quota is exhausted.
+
+```sh
+container=$(docker compose ps -q backend)
+pid=$(docker inspect -f '{{.State.Pid}}' "$container")
+docker stats --no-stream --format '{{.PIDs}}' "$container"
+ps -o stat=,comm= --ppid "$pid" | awk '$1 ~ /^Z/ && $2 == "git" {n++} END {print n+0}'
+```
+
+Repeated growth in defunct Git children can exhaust the process limit.
+The backend image runs Tini as PID 1 and keeps Git maintenance in the foreground.
+Preserve the vault and follow the reviewed update procedure above. Recreate
+services with the updated image and retain its entrypoint. Restarting an old
+image only clears the existing children. Check the process count across several
+sync cycles and again the next day. Verify remote delivery catches up with the
+local revision and independently confirm the remote branch before declaring recovery.
+
 ## Recover without overwriting current content
 
 If service verification fails, retain diagnostics and archive any post-update

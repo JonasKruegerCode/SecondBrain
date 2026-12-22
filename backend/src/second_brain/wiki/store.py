@@ -24,6 +24,9 @@ from second_brain.wiki.bounded_script import project_flat_scripts
 from second_brain.wiki.galaxy_groups import galaxy_groups
 from second_brain.wiki.search_catalog import SearchCatalog
 
+# Even an unchanged fetch can detach maintenance on every delivery poll.
+# Keep automatic maintenance and older Git GC in the caller's process group.
+GIT_FOREGROUND = ("-c", "maintenance.autoDetach=false", "-c", "gc.autoDetach=false")
 REF = "refs/heads/wiki"
 ID_RE = re.compile(r"[\w-][\w.-]{0,159}\Z", re.UNICODE)
 LINK_RE = re.compile(r"\[\[([^\]|\n]+)(?:\|[^\]\n]*)?\]\]")
@@ -1072,7 +1075,7 @@ class WikiStore:
             **(env or {}),
         }
         return subprocess.run(
-            ["git", "--git-dir", str(self.repo), *args],
+            ["git", *GIT_FOREGROUND, "--git-dir", str(self.repo), *args],
             input=data,
             capture_output=True,
             env=process_env,

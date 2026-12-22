@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 from second_brain.wiki.git_config import GitCredentials
 from second_brain.wiki.importer import _published_result, import_vault
-from second_brain.wiki.store import MAX_BYTES, WikiError, WikiStore
+from second_brain.wiki.store import GIT_FOREGROUND, MAX_BYTES, WikiError, WikiStore
 
 GIT_TIMEOUT_SECONDS = 45
 
@@ -216,6 +216,7 @@ class ManagedGitSync:
             "protocol.ext.allow=never",
             "-c",
             "credential.helper=",
+            *GIT_FOREGROUND,
         ]
         if bare:
             command += ["--git-dir", str(self.repo)]
