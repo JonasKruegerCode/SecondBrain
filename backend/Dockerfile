@@ -22,7 +22,7 @@ ENV VIRTUAL_ENV=/app/.venv \
     SECOND_BRAIN_WIKI_VAULT=/managed-vault
 
 # git and the SSH client are required for GitSync (vault repo clone/push)
-RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client tini && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -32,4 +32,6 @@ COPY src/ ./src/
 
 EXPOSE 8000 3001
 
+# Reap orphaned Git helpers for both the API and the MCP command override.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["python", "-m", "uvicorn", "second_brain.wiki.api:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
