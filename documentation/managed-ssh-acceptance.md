@@ -23,7 +23,7 @@ client key is accepted. Readiness requires a real authenticated Git request.
 Processes and their private process groups are stopped during cleanup and the
 temporary directory is removed, including on assertion failure.
 
-The [CI workflow](../.github/workflows/managed-ssh.yml) exercises five cases:
+The local SSH suite exercises five cases:
 
 - Real `ManagedGitSync` push and pull, followed by restarted clients returning
   the original acknowledged request receipts without advancing remote refs.
@@ -33,9 +33,7 @@ The [CI workflow](../.github/workflows/managed-ssh.yml) exercises five cases:
   After deliberate trust/key repair, the same request IDs resume against their
   original reviewed revisions; acknowledged retries preserve their receipts.
 
-CI retains only the synthetic JUnit report for seven days; readiness failures
-include synthetic transport diagnostics. Key files, agent sockets, complete
-server-log files, environment dumps and vault directories are never uploaded.
+Keep the synthetic JUnit report local. Do not upload key files, agent sockets, environment dumps or vault directories.
 
 This proves the agent and explicit host-trust path against a disposable OpenSSH
 server. It does not prove a private hosted Git provider's deploy-key permissions,
