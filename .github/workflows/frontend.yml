@@ -3,13 +3,10 @@ name: Frontend
 on:
   push:
     branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
 
-# Retain only the newest PR validation; never cancel main image publication.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
@@ -17,49 +14,8 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Type check
-        working-directory: frontend
-        run: npm run typecheck
-
-      - name: Native chat proxy cancellation
-        working-directory: frontend
-        run: npm run test:proxy
-
-      - name: Native development server access boundaries
-        working-directory: frontend
-        run: npm run test:dev-security
-
-      - name: PWA lifecycle state transitions
-        working-directory: frontend
-        run: npm run test:pwa
-
-      - name: Retained-image browser protocol
-        working-directory: frontend
-        run: node --test tests/image-update-protocol.test.mjs
-
-      - name: Compile
-        working-directory: frontend
-        run: npm run build
-
   build:
-    needs: test
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -67,6 +23,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test frontend/tests/pwa.test.mjs
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'

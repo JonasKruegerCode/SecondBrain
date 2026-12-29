@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import ts from "typescript";
+import * as nodeModule from "node:module";
 
 const source = await readFile(new URL("../src/pwa.ts", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-}).outputText;
+// Keep the Node 20 development path and use native type stripping on CI.
+async function compileLegacy() {
+  const ts = (await import("typescript")).default;
+  return ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  }).outputText;
+}
+const compiled = nodeModule.stripTypeScriptTypes
+  ? nodeModule.stripTypeScriptTypes(source)
+  : await compileLegacy();
 let moduleId = 0;
 
 // These fixtures exercise application event handling, not browser lifecycle fidelity.
