@@ -34,4 +34,4 @@ EXPOSE 8000 3001
 
 # Reap orphaned Git helpers for both the API and the MCP command override.
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["python", "-m", "uvicorn", "second_brain.wiki.api:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "second_brain.wiki.api:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

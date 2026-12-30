@@ -23,6 +23,7 @@ from second_brain.wiki.delivery_runtime import DeliveryWorker
 from second_brain.wiki.indexes import IndexCoordinator
 from second_brain.wiki.search_service import search_wiki as run_wiki_search
 from second_brain.wiki.store import SEARCH_RESULT_LIMIT, WikiError, WikiStore
+from second_brain.wiki.telemetry import Measurements
 
 GUIDANCE = """# Managed Wiki editing guide (v5)
 
@@ -491,6 +492,7 @@ def create_http_app(
     app.state.wiki_store = store
     app.state.wiki_mcp = mcp
     app.state.wiki_delivery = delivery
+    app.add_middleware(Measurements, role="mcp")
     return app
 
 
