@@ -26,6 +26,7 @@ from second_brain.wiki.demo import check_demo_history
 from second_brain.wiki.indexes import IndexCoordinator
 from second_brain.wiki.search_service import search_wiki as run_wiki_search
 from second_brain.wiki.store import WikiError, WikiStore
+from second_brain.wiki.telemetry import Measurements
 
 
 def _same_origin_authority(origin: str, host: str | None) -> bool:
@@ -329,6 +330,7 @@ def create_app(
         return response
 
     app.add_middleware(BaseHTTPMiddleware, dispatch=privacy)
+    app.add_middleware(Measurements, role="api")
     return app
 
 

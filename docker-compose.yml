@@ -42,6 +42,8 @@ services:
     image: ${WIKI_BACKEND_IMAGE:-ghcr.io/jonaskruegercode/secondbrain-backend:latest}
     environment:
       <<: [*vault-git, *wiki-indexes]
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_DEPLOYMENT_ENVIRONMENT: ${OTEL_DEPLOYMENT_ENVIRONMENT:-}
       SECOND_BRAIN_WIKI_VAULT: /managed-vault
       DEFAULT_MODEL: ${DEFAULT_MODEL:-deepseek/deepseek-v4-flash}
     volumes:
@@ -60,9 +62,11 @@ services:
 
   mcp:
     image: ${WIKI_MCP_IMAGE:-${WIKI_BACKEND_IMAGE:-ghcr.io/jonaskruegercode/secondbrain-backend:latest}}
-    command: python -m uvicorn second_brain.wiki.mcp:http_app_factory --factory --host 0.0.0.0 --port 3001
+    command: python -m uvicorn second_brain.wiki.mcp:http_app_factory --factory --host 0.0.0.0 --port 3001 --no-access-log
     environment:
       <<: [*vault-git, *wiki-indexes]
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_DEPLOYMENT_ENVIRONMENT: ${OTEL_DEPLOYMENT_ENVIRONMENT:-}
       SECOND_BRAIN_WIKI_VAULT: /managed-vault
       SECOND_BRAIN_WIKI_API_KEY: ${SECOND_BRAIN_WIKI_API_KEY:-}
       MCP_API_KEY: ${MCP_API_KEY:-}
@@ -74,6 +78,17 @@ services:
     ports:
       - "127.0.0.1:${WIKI_MCP_PORT:-${MCP_PORT:-3001}}:3001"
     restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import http.client as h; c=h.HTTPConnection('127.0.0.1',3001,timeout=2); c.request('GET','/healthz'); exit(c.getresponse().status != 204)
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 15s
 
   frontend:
     image: ${WIKI_FRONTEND_IMAGE:-ghcr.io/jonaskruegercode/secondbrain-frontend:latest}
