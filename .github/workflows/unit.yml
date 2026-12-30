@@ -8,7 +8,8 @@ concurrency:
   group: units-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  unit:
+  # Required status check on main. Keep this job ID stable.
+  test:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
