@@ -304,3 +304,10 @@ The full channel and image-tag rules are in
 - [Review handoff](documentation/review-handoff.md) and
   [guided 2.0 review](documentation/review-20-walkthrough.md)
 - [Deferred feature wishes](documentation/feature-wishlist.md)
+## Betriebsdaten von REST und MCP
+
+Beide HTTP-Dienste liefern `VPS_HTTP v1` mit zufälliger Anfrage-ID, Methode, HTTP-Status und Dauer. Der Uvicorn-Zugriffslog ist in den Containerbefehlen abgeschaltet. `/api/wiki/health` bleibt die fachliche REST-Prüfung. Das lokale MCP-Prozesssignal `GET /healthz` (204) prüft nur die Antwortfähigkeit des HTTP-Prozesses. Beide Prüfungen bleiben außerhalb der Messung. Die HTTP-Zahlen messen auch API- und MCP-Aufrufe. Sie erlauben keine Aussage über Seitenbesuche oder Fehler innerhalb einer erfolgreichen JSON-RPC-Antwort.
+
+Für direkten Versand `OTEL_EXPORTER_OTLP_ENDPOINT` auf einen aus dem Compose-Netz erreichbaren OTLP/HTTP-JSON-Collector setzen. `OTEL_DEPLOYMENT_ENVIRONMENT` je Installation auf `test` oder `production` setzen. Der Collector übernimmt die Anmeldung an geschützten Zielen. Nur private Netze für HTTP verwenden, sonst HTTPS. Die Dienste `secondbrain-api` und `secondbrain-mcp` senden Logs, Server-Spans und Dauerhistogramme. Pfade sind auf feste Routenvorlagen beschränkt. Keine Seitenkennungen, Inhalte, Header, Nutzereingaben oder Query-Parameter im Export. Die lokale Standardausgabe enthält keine Routen.
+
+Ein leerer Endpunkt deaktiviert den Direktversand. Pro Prozess puffert die Anwendung höchstens 512 Ereignisse und verschickt bis zu 64 je Paket. Bei Ausfällen werden Pakete verworfen und Warnungen gedrosselt. Integration lokal mit `cd backend` und `poetry run pytest tests/test_wiki_telemetry.py tests/test_wiki_api.py tests/test_wiki_mcp_http.py`.

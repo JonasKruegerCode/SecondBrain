@@ -76,16 +76,7 @@ outcomes. Cleanup checks both the project and a per-run ownership label, refuses
 foreign or attached networks, and removes an owned probe by ID. Failed cleanup
 remains tracked for retry and cannot replace the original acceptance failure.
 
-The [managed stack workflow](../.github/workflows/managed-stack.yml) runs for
-pull requests targeting `main` and can also be started with `workflow_dispatch`.
-It runs on Ubuntu with Docker, has read-only repository permission and a
-20-minute job limit. On success or failure it uploads only structural results
-and logs, retained for seven days. Generated Compose configuration, environment
-files and vault contents are excluded from the artifact.
-
-Adding this workflow is not proof that the stack passed. Inspect the actual CI
-run for the revision being reviewed and its `result.json`; a missing,
-cancelled or failed run supplies no passing acceptance evidence.
+Run stack and retained-image acceptance locally following [the local checks](local-checks.md). Inspect result.json and the exit code for the tested revision.
 
 ## Scope of the gate
 

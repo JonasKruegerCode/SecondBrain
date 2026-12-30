@@ -35,24 +35,9 @@ Testcontainers cleans up the disposable containers. The JUnit suite records
 actual image IDs and repository digests; compare these when changing the pins.
 Do not point this gate at a private vault or production services.
 
-## Evidence and CI
+## Local evidence
 
-The [managed index workflow](../.github/workflows/managed-indexes.yml) runs on
-pull requests targeting `main` and supports `workflow_dispatch`. It uses Ubuntu
-with Docker, Python 3.12, Poetry 2.1.3, and the checked-in backend lockfile. Its
-repository permission is read-only and its job timeout is 20 minutes. It does
-not publish container images or reference repository secrets.
-
-On success or failure, the workflow attempts to upload only
-`.demo/managed-indexes.xml`, with seven-day retention. The JUnit report may
-include assertions and diagnostic output from the synthetic tests. Vault
-contents, environment files and container dumps are excluded. A failure before
-pytest starts can leave no report; check the job outcome as well as the artifact.
-
-Adding the workflow and tests does not establish that the gate passed. Inspect
-the actual run for the reviewed revision and require executed, passing tests.
-A missing, cancelled, failed, or entirely skipped run supplies no passing
-acceptance evidence.
+Run the commands above locally and inspect the executed case count and JUnit results. Keep synthetic reports local. Skips do not establish acceptance.
 
 ## Scope of the gate
 

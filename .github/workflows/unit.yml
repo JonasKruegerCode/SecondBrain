@@ -1,0 +1,23 @@
+name: Unit tests
+on:
+  pull_request:
+    branches: [main, develop]
+permissions:
+  contents: read
+concurrency:
+  group: units-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  # Required status check on main. Keep this job ID stable.
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: PYTHONPATH=backend/src python3 -BS -m unittest discover -s backend/tests -p test_fast_links.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test frontend/tests/pwa.test.mjs
